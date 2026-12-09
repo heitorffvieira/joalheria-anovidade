@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
+import Reveal, { Words } from '../components/Reveal.jsx';
 import { COMPANY, catalogReady, fullAddress, hasWhatsApp } from '../config/company.js';
 
 const FAQ = [
@@ -53,12 +54,16 @@ export default function Faq() {
   return (
     <section className="section faq" id="duvidas" aria-labelledby="faq-title">
       <div className="container faq-grid">
-        <div className="faq-intro"><p className="eyebrow"><span /> Atendimento</p><h2 id="faq-title">Dúvidas frequentes</h2><p>Saiba como consultar uma peça e planejar sua visita.</p></div>
+        <div className="faq-intro">
+          <Reveal as="p" effect="fade" className="eyebrow">Atendimento</Reveal>
+          <Reveal as="h2" effect="words" id="faq-title"><Words>Dúvidas frequentes</Words></Reveal>
+          <Reveal as="p" effect="up" delay={250}>Saiba como consultar uma peça e planejar sua visita.</Reveal>
+        </div>
         <div className="faq-list">
           {FAQ.map((f, i) => {
             const isOpen = open === i;
             return (
-              <div className={`faq-item ${isOpen ? 'is-open' : ''}`} key={f.q}>
+              <Reveal effect="up" delay={i * 80} className={`faq-item ${isOpen ? 'is-open' : ''}`} key={f.q}>
                 <h3>
                   <button
                     type="button"
@@ -74,7 +79,7 @@ export default function Faq() {
                 <div className="faq-panel" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} aria-hidden={!isOpen}>
                   <div><p>{f.a}</p></div>
                 </div>
-              </div>
+              </Reveal>
             );
           })}
         </div>

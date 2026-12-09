@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
+import Reveal, { Words } from '../components/Reveal.jsx';
 import Photo, { hasImage } from '../components/Photo.jsx';
 import CatalogButton from '../components/CatalogButton.jsx';
 import ContactLink from '../components/ContactLink.jsx';
@@ -44,12 +45,12 @@ export default function Categories() {
       <div className="container">
         <header className="section-heading collection-heading">
           <div>
-            <p className="eyebrow"><span /> Nossas coleções</p>
-            <h2 id="collections-title">Encontre a sua próxima joia.</h2>
+            <Reveal as="p" effect="fade" className="eyebrow">Nossas coleções</Reveal>
+            <Reveal as="h2" effect="words" id="collections-title"><Words>Encontre a sua próxima joia.</Words></Reveal>
           </div>
-          <p>Explore as categorias e consulte nossa equipe sobre os modelos disponíveis na loja.</p>
+          <Reveal as="p" effect="up" delay={300}>Explore as categorias e consulte nossa equipe sobre os modelos disponíveis na loja.</Reveal>
         </header>
-        <div className="collection-tools">
+        <Reveal className="collection-tools" effect="up">
           <div className="filters" role="group" aria-label="Filtrar coleções">
             {FILTERS.map((option) => (
               <button key={option.id} type="button" aria-pressed={filter.id === option.id}
@@ -59,29 +60,29 @@ export default function Categories() {
             ))}
           </div>
           <p className="collection-count" aria-live="polite">{count} {count === 1 ? 'categoria' : 'categorias'}</p>
-        </div>
+        </Reveal>
         <ul id="collection-results" className="collection-grid">
-          {matches.map((item) => (
+          {matches.map((item, index) => (
             <li key={item.id}>
               <button className="category-card" type="button" aria-haspopup="dialog"
                 onClick={(event) => showCategory(event, item)}>
-                <span className="category-media"><Photo name={item.id} fallback={`editorial-${item.id}`} /></span>
-                <span className="category-info">
+                <Reveal as="span" effect="clip" delay={(index % 4) * 110} className="category-media"><Photo name={item.id} fallback={`editorial-${item.id}`} /></Reveal>
+                <Reveal as="span" effect="up" delay={(index % 4) * 110 + 250} className="category-info">
                   <span><strong>{item.name}</strong><span>{item.text}</span></span>
                   <ArrowUpRight size={20} strokeWidth={1.45} aria-hidden="true" />
-                </span>
+                </Reveal>
               </button>
             </li>
           ))}
         </ul>
         {hasIllustrations && <p className="collection-caption">Imagens ilustrativas. Consulte os modelos disponíveis.</p>}
-        <div className="catalog" id="catalogo">
+        <Reveal className="catalog" id="catalogo" effect="up">
           <div>
             <h3>{catalogReady ? 'Veja o catálogo completo' : 'Procurando uma peça específica?'}</h3>
             <p>{catalogReady ? 'Confira os modelos no catálogo digital da A Novidade.' : 'Nossa equipe pode informar os modelos e valores disponíveis na loja.'}</p>
           </div>
           {catalogReady ? <CatalogButton /> : <ContactLink variant="dark">Consultar com a loja</ContactLink>}
-        </div>
+        </Reveal>
       </div>
       <dialog className="category-dialog" ref={dialog} aria-labelledby="category-dialog-title"
         onClose={restoreFocus} onClick={onBackdrop}>

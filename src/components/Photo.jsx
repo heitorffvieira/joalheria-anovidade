@@ -12,7 +12,7 @@ const byName = Object.fromEntries(Object.entries(files).map(([path, url]) => [
 
 export const hasImage = (name) => Boolean(byName[name]);
 
-export default function Photo({ name, alt = '', fallback, className = '', priority = false }) {
+export default function Photo({ name, alt = '', fallback, className = '', priority = false, parallax }) {
   const src = byName[name] || byName[fallback];
   if (!src) {
     return (
@@ -23,7 +23,7 @@ export default function Photo({ name, alt = '', fallback, className = '', priori
   }
   return (
     <img className={`photo ${className}`} src={src} alt={byName[name] ? alt : ''}
-      loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined}
-      decoding="async" />
+      loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined}
+      decoding="async" data-parallax={parallax} />
   );
 }

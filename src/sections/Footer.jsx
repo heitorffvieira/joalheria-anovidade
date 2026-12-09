@@ -1,11 +1,12 @@
 import { Instagram, MapPin, Phone } from 'lucide-react';
+import Reveal from '../components/Reveal.jsx';
 import logo from '../assets/images/logo.jpg';
 import { COMPANY, fullAddress, mapsUrl } from '../config/company.js';
 
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="container footer-grid">
+      <Reveal className="container footer-grid" effect="fade">
         <div>
           <a className="footer-logo" href="#inicio" aria-label="A Novidade Joalheria, início"><img src={logo} width="94" height="94" loading="lazy" alt="A Novidade Joalheria" /></a>
           <p>Joalheria em Itabaiana, Sergipe, desde {COMPANY.since}.</p>
@@ -26,7 +27,7 @@ export default function Footer() {
             <Instagram size={16} aria-hidden="true" />{COMPANY.instagramHandle}
           </a>
         </div>
-      </div>
+      </Reveal>
       <div className="container footer-base">© {new Date().getFullYear()} A Novidade Joalheria.</div>
     </footer>
   );

@@ -120,20 +120,21 @@
 }
 
 .store-intro-content .eyebrow {
-  color: #f0c891;
+  color: var(--gold-light);
 }
 
 .store-intro-content h1 {
-  max-width: 15ch;
+  max-width: 14ch;
   margin-block: clamp(12px, 2.3svh, 22px);
-  font-size: clamp(3.5rem, 6.4vw, 6.6rem);
-  letter-spacing: -.052em;
-  line-height: .93;
+  font-size: clamp(3rem, 5.8vw, 5.9rem);
+  letter-spacing: -.03em;
+  line-height: 1.02;
 }
 
 .store-intro-content h1 em {
   display: block;
-  color: var(--gold);
+  color: #fbf8f2b8;
+  font-style: normal;
   font-weight: inherit;
 }
 
@@ -210,14 +211,15 @@
   border-left: 1px solid var(--gold);
   background: none;
   color: var(--white);
-  font: 500 clamp(2.55rem, 4.75vw, 4.9rem)/.97 var(--serif);
-  letter-spacing: -.04em;
+  font: 500 clamp(2.1rem, 4vw, 4rem)/1.05 var(--font);
+  letter-spacing: -.03em;
   text-align: left;
   text-shadow: 0 2px 18px #16100b;
 }
 
 .store-intro-cue em {
   color: var(--gold-light);
+  font-style: normal;
   font-weight: inherit;
 }
 
@@ -237,7 +239,7 @@
 
 @media (max-width: 620px) {
   .store-intro-controls { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .store-intro-cue { font-size: clamp(2.3rem, 10vw, 3.35rem); }
+  .store-intro-cue { font-size: clamp(2rem, 9vw, 3rem); }
   .store-intro-cue svg { width: 17px; height: 17px; }
 }
 
@@ -259,7 +261,7 @@
   }
 
   .store-intro-content h1 {
-    font-size: clamp(3.05rem, 11.8vw, 4.65rem);
+    font-size: clamp(2.7rem, 11vw, 4.4rem);
   }
 
   .store-intro-actions .btn {
@@ -291,7 +293,7 @@
 
   .store-intro-content h1 {
     margin-block: 10px;
-    font-size: clamp(2.55rem, min(11.4vw, 11svh), 4.05rem);
+    font-size: clamp(2.3rem, min(11vw, 11svh), 3.8rem);
   }
 
   .store-intro-actions {

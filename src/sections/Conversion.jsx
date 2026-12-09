@@ -1,3 +1,4 @@
+import Reveal, { Words } from '../components/Reveal.jsx';
 import ContactLink from '../components/ContactLink.jsx';
 
 export default function Conversion() {
@@ -5,10 +6,10 @@ export default function Conversion() {
     <section className="final-cta" aria-labelledby="final-title">
       <div className="container final-grid">
         <div>
-          <h2 id="final-title">Podemos ajudar você a escolher?</h2>
-          <p>Fale com a equipe da A Novidade para consultar peças ou planejar sua visita.</p>
+          <Reveal as="h2" effect="words" id="final-title"><Words>Podemos ajudar você a escolher?</Words></Reveal>
+          <Reveal as="p" effect="up" delay={300}>Fale com a equipe da A Novidade para consultar peças ou planejar sua visita.</Reveal>
         </div>
-        <ContactLink>Fale com a loja</ContactLink>
+        <Reveal effect="up" delay={450}><ContactLink>Fale com a loja</ContactLink></Reveal>
       </div>
     </section>
   );

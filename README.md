@@ -21,6 +21,14 @@ O build de produção fica em `dist/`.
 - **Publicação.** Atualize o domínio em `public/robots.txt` e `public/sitemap.xml`. Preencha `og:url` e `og:image` com URLs absolutas em `index.html`.
 
 
+## Fontes e animações
+
+- **Fontes.** O site usa a fonte sans-serif do sistema (`--font` em `src/styles/global.css`). Não há fontes externas, então nada é baixado do Google Fonts.
+- **Aparecer ao rolar.** O componente `src/components/Reveal.jsx` anima cada bloco uma vez, quando entra na tela. Efeitos: `up`, `fade`, `left`, `right`, `zoom`, `line`, `clip` (foto que "abre"), `words` (título palavra por palavra) e `odometer` (número que gira). Use `delay` (ms) para escalonar listas. O CSS fica em `src/styles/motion.css`.
+- **Ligados à rolagem.** `src/motion/scroll-effects.js` (GSAP ScrollTrigger, carregado depois da página) controla o parallax das fotos (`data-parallax`), o deslocamento vertical (`data-drift`) e a faixa de coleções (`data-marquee`).
+- **Cabeçalho.** Some ao rolar para baixo e volta ao rolar para cima. O item do menu da seção atual fica destacado. O botão de contato flutuante aparece depois da abertura.
+- **Acessibilidade.** Com "reduzir movimento" no sistema, todo o conteúdo aparece sem animação e os efeitos de rolagem não são carregados. Com economia de dados, a abertura animada e os efeitos de rolagem ficam desligados.
+
 ## Direção das imagens
 
 As imagens foram criadas com a ferramenta integrada ImageGen. Os arquivos finais estão em `src/assets/images/editorial-*.jpg`.

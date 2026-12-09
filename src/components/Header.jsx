@@ -18,14 +18,29 @@ export default function Header() {
   const progress = useRef(null);
   const toggle = useRef(null);
 
+  const [active, setActive] = useState(null);
+
   useEffect(() => {
     const chrome = shell.current;
     const track = progress.current;
+    let lastY = Math.max(0, window.scrollY);
+
     function syncScroll() {
       const y = Math.max(0, window.scrollY);
       const distance = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       chrome.classList.toggle('is-scrolled', y > 24);
       track.style.transform = `scaleX(${Math.min(1, y / distance)})`;
+
+      // O cabeçalho some ao descer e volta ao subir. Só depois da abertura da loja,
+      // para não interferir na cena controlada pela rolagem.
+      const site = document.getElementById('pagina-inicial');
+      const afterIntro = site ? site.offsetTop + 240 : 600;
+      const delta = y - lastY;
+      if (Math.abs(delta) > 6) {
+        chrome.classList.toggle('is-hidden', delta > 0 && y > afterIntro);
+        lastY = y;
+      }
+      if (y < afterIntro) chrome.classList.remove('is-hidden');
     }
 
     syncScroll();
@@ -38,6 +53,21 @@ export default function Header() {
       window.removeEventListener('scroll', syncScroll);
       window.removeEventListener('resize', syncScroll);
     };
+  }, []);
+
+  // Destaca no menu a seção que ocupa o centro da tela.
+  useEffect(() => {
+    const visible = new Map();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) visible.set(entry.target.id, entry.isIntersecting);
+      const current = LINKS.find(([href]) => visible.get(href.slice(1)));
+      setActive(current ? current[0] : null);
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    for (const [href] of LINKS) {
+      const section = document.getElementById(href.slice(1));
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -80,7 +110,10 @@ export default function Header() {
             </button>
           </div>
           <nav className={`nav ${open ? 'is-open' : ''}`} id="menu" aria-label="Principal">
-            {LINKS.map(([href, label]) => <a key={href} href={href} onClick={navigate}>{label}</a>)}
+            {LINKS.map(([href, label]) => (
+              <a key={href} href={href} onClick={navigate} className={active === href ? 'is-active' : undefined}
+                aria-current={active === href ? 'location' : undefined}>{label}</a>
+            ))}
             <ContactLink variant="outline" className="nav-contact">Fale com a loja</ContactLink>
           </nav>
           <ContactLink variant="outline" className="header-contact">Fale com a loja</ContactLink>

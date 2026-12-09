@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown, SkipForward } from 'lucide-react';
+import { Words } from '../components/Reveal.jsx';
 import './store-intro.css';
 
 const media = `${import.meta.env.BASE_URL}abertura/`;
@@ -22,7 +23,7 @@ function SceneShot({ name, className, priority = false }) {
     <picture className={`store-intro-shot ${className}`}>
       <source media="(orientation: portrait)" srcSet={`${media}${name}-vertical.webp`} />
       <img src={`${media}${name}-horizontal.webp`} alt="" decoding="async"
-        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
+        loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
     </picture>
   );
 }
@@ -136,10 +137,13 @@ export default function StoreIntro({ animate }) {
         <div className="store-intro-hero">
           <div className="store-intro-shade" aria-hidden="true" />
           <div className="container store-intro-content">
-            <p className="eyebrow"><span /> Joias, alianças e relógios</p>
-            <h1 id="hero-title">Joias para histórias <em>que ficam.</em></h1>
-            <p className="store-intro-description">Encontre a peça que tem a ver com você, marque um compromisso ou surpreenda quem você ama.</p>
-            <div className="store-intro-actions">
+            <p className="eyebrow hero-item" style={{ '--i': 0 }}>Joias, alianças e relógios</p>
+            <h1 id="hero-title">
+              <Words>Joias para histórias</Words>
+              <em><Words start={3}>que ficam.</Words></em>
+            </h1>
+            <p className="store-intro-description hero-item" style={{ '--i': 3 }}>Encontre a peça que tem a ver com você, marque um compromisso ou surpreenda quem você ama.</p>
+            <div className="store-intro-actions hero-item" style={{ '--i': 4 }}>
               <a className="btn btn--gold" href="#colecoes" onClick={jumpToSection}>
                 Explorar coleções <ArrowDown size={17} aria-hidden="true" />
               </a>
