@@ -39,7 +39,7 @@
 }
 
 .store-intro[data-intro-phase="film"] .store-intro-view::after {
-  background: linear-gradient(0deg, #140d09bf, #140d0959 19%, transparent 45%);
+  background: linear-gradient(0deg, #140d09b3, #140d0942 17%, transparent 36%);
 }
 
 .store-intro-shot > *, .store-intro-ambient {
@@ -65,7 +65,7 @@
 }
 
 .store-intro-facade-view {
-  opacity: 0;
+  clip-path: inset(0 0 0 100%);
 }
 
 .store-intro-shot {
@@ -79,7 +79,7 @@
 }
 
 .has-scroll-scene .store-intro-lens {
-  aspect-ratio: 568 / 402;
+  aspect-ratio: 704 / 402;
 }
 
 .has-scroll-scene .store-intro-exterior {

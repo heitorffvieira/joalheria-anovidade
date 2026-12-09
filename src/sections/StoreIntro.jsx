@@ -21,7 +21,9 @@ function SceneShot({ name, className }) {
   const first = name === 'interior';
   return (
     <div className={`store-intro-shot ${className}`}>
-      <img src={`${media}${name}.jpg`} alt="" decoding="async"
+      <img src={`${media}${name}.jpg`}
+        srcSet={first ? `${media}interior-mobile.jpg 1056w, ${media}interior.jpg 2112w` : undefined}
+        sizes={first ? '100vw' : undefined} alt="" decoding="async"
         loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       <video muted playsInline preload="none" tabIndex={-1} disablePictureInPicture />
     </div>

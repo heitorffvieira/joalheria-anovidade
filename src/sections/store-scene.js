@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const FPS = 30;
-const ASPECT = { inside: 568 / 402, door: 608 / 1080, facade: 568 / 346 };
+const ASPECT = { inside: 704 / 402, door: 608 / 1080, facade: 568 / 346 };
 // Coordinates of the glass entrance in the first frame of entrada.mp4.
 const ENTRANCE = [[.413, .592], [1.01, .56], [1.01, .98], [.387, 1.015]];
 
@@ -100,15 +100,17 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     };
   }
 
-  function setView(layer, position, scale, perspective = '') {
-    layer.style.transform = `translate3d(${position.x}px,${position.y}px,0) scale(${scale})${perspective}`;
+  function setView(layer, position, scale) {
+    layer.style.transform = `translate3d(${position.x}px,${position.y}px,0) scale(${scale})`;
   }
 
   function draw() {
     const { retreat, threshold, street, wide } = view;
     const { landscape } = layout;
-    const roomZoom = lerp(lerp(1.08, 1.12, landscape), 1.014, retreat);
-    const room = camera(layout.inside, roomZoom, lerp(lerp(.485, .525, landscape), .435, retreat), lerp(.51, .53, retreat));
+    const roomZoom = lerp(lerp(1.08, 1.07, landscape), 1.014, retreat);
+    const portraitFocus = lerp(.485, .435, retreat) * (568 / 704);
+    const landscapeFocus = lerp(.50, .46, retreat);
+    const room = camera(layout.inside, roomZoom, lerp(portraitFocus, landscapeFocus, landscape), lerp(.51, .53, retreat));
     const doorZoom = lerp(lerp(lerp(3.24, 1.83, landscape), lerp(1.18, .94, landscape), threshold),
       lerp(1.014, .64, landscape), street);
     const doorway = camera(layout.door, doorZoom,
@@ -117,15 +119,20 @@ export function createStoreScene(intro, stage, media, onMediaError) {
       landscape === 0,
     );
 
-    setView(lens, room, roomZoom, ` perspective(1500px) rotateY(${-1.7 * (1 - retreat)}deg)`);
+    setView(lens, room, roomZoom);
     setView(door, doorway, doorZoom);
 
     const opening = unit((threshold - .06) / .78);
-    inside.style.opacity = 1 - unit((threshold - .91) / .09);
+    const jamb = unit((threshold - .87) / .13);
+    inside.hidden = threshold >= 1;
     if (threshold < 1) {
+      // During the passage, the interior shot disappears behind the door jamb.
       inside.style.clipPath = opening === 0 ? '' : `polygon(${ENTRANCE.map(([u, v], i) => {
         const [x, y] = layout.corners[i];
-        return `${lerp(x, doorway.x + u * doorway.w, opening)}px ${lerp(y, doorway.y + v * doorway.h, opening)}px`;
+        const [edgeX, edgeY] = ENTRANCE[i === 0 ? 1 : i === 3 ? 2 : i];
+        const stopX = doorway.x + lerp(u, edgeX, jamb) * doorway.w;
+        const stopY = doorway.y + lerp(v, edgeY, jamb) * doorway.h;
+        return `${lerp(x, stopX, opening)}px ${lerp(y, stopY, opening)}px`;
       }).join(',')})`;
       innerVideo.draw(retreat);
     }
@@ -136,7 +143,9 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     const wideX = lerp(lerp(.46, .60, landscape), lerp(.45, .55, landscape), wide);
     const wideCamera = camera(layout.facade, wideZoom, wideX, lerp(.57, .52, wide));
     setView(facade, wideCamera, wideZoom);
-    facadeView.style.opacity = reveal;
+    const edge = (1 - reveal) * 105;
+    facadeView.style.clipPath = reveal >= 1 ? 'none'
+      : `polygon(${Math.min(100, edge + 4)}% 0, 100% 0, 100% 100%, ${Math.min(100, edge - 1)}% 100%)`;
     if (street > .16) facadeVideo.load();
     if (wide > 0) facadeVideo.draw(wide);
 
@@ -161,6 +170,7 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     doorVideo.dispose();
     facadeVideo.dispose();
     intro.classList.remove('has-scroll-scene');
+    inside.hidden = false;
     for (const layer of [inside, lens, door, facadeView, facade, ambient, cue]) {
       layer.removeAttribute('style');
     }
@@ -172,9 +182,10 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     onMediaError();
   }
 
-  const doorVideo = scrubVideo(door.querySelector('video'), `${media}entrada.mp4`, mediaError);
-  const facadeVideo = scrubVideo(facade.querySelector('video'), `${media}fachada.mp4`, mediaError);
-  const innerVideo = scrubVideo(lens.querySelector('video'), `${media}interior.mp4`, mediaError, doorVideo.load);
+  const suffix = window.matchMedia('(max-width: 700px)').matches ? '-mobile' : '';
+  const doorVideo = scrubVideo(door.querySelector('video'), `${media}entrada${suffix}.mp4`, mediaError);
+  const facadeVideo = scrubVideo(facade.querySelector('video'), `${media}fachada${suffix}.mp4`, mediaError);
+  const innerVideo = scrubVideo(lens.querySelector('video'), `${media}interior${suffix}.mp4`, mediaError, doorVideo.load);
   innerVideo.load();
 
   intro.classList.add('has-scroll-scene');
