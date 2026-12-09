@@ -17,14 +17,13 @@ function jumpToSection(event) {
   site.scrollIntoView({ behavior: 'instant' });
 }
 
-function SceneShot({ name, className }) {
-  const first = name === 'interior';
+function SceneShot({ name, className, priority = false }) {
   return (
-    <div className={`store-intro-shot ${className}`}>
-      <img src={`${media}${name}.jpg`} alt="" decoding="async"
-        loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
-      <video muted playsInline preload="none" tabIndex={-1} disablePictureInPicture />
-    </div>
+    <picture className={`store-intro-shot ${className}`}>
+      <source media="(orientation: portrait)" srcSet={`${media}${name}-vertical.webp`} />
+      <img src={`${media}${name}-horizontal.webp`} alt="" decoding="async"
+        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
+    </picture>
   );
 }
 
@@ -75,7 +74,7 @@ export default function StoreIntro({ animate }) {
           if (attempt !== generation) return;
           const bounds = room.getBoundingClientRect();
           if (bounds.bottom > visibleTop() && bounds.top < window.innerHeight) {
-            dispose = createStoreScene(room, screen, media, reveal);
+            dispose = createStoreScene(room, screen, reveal);
           } else {
             observer.observe(room);
           }
@@ -118,13 +117,9 @@ export default function StoreIntro({ animate }) {
     <section ref={intro} className="store-intro" data-intro-phase={initialPhase} aria-labelledby="hero-title">
       <div ref={stage} className="store-intro-stage">
         <div className="store-intro-view" aria-hidden="true">
-          <SceneShot name="entrada" className="store-intro-exterior" />
-          <div className="store-intro-interior">
-            <SceneShot name="interior" className="store-intro-lens" />
-          </div>
-          <div className="store-intro-facade-view">
-            <SceneShot name="fachada" className="store-intro-facade" />
-          </div>
+          <SceneShot name="sala" className="store-intro-interior" priority />
+          <SceneShot name="porta" className="store-intro-door" />
+          <SceneShot name="loja" className="store-intro-facade" />
         </div>
 
         <div className="container store-intro-controls">

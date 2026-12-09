@@ -1,7 +1,7 @@
 
 .store-intro {
   --opening-height: 100svh;
-  --opening-distance: clamp(1120px, 208svh, 2150px);
+  --opening-distance: clamp(860px, 155svh, 1650px);
   position: relative;
   height: var(--opening-height);
   background: #211712;
@@ -21,8 +21,7 @@
   background: #211712;
 }
 
-.store-intro-view, .store-intro-interior, .store-intro-facade-view,
-.store-intro-shot, .store-intro-shot > *, .store-intro-hero, .store-intro-shade {
+.store-intro-view, .store-intro-shot, .store-intro-hero, .store-intro-shade {
   position: absolute;
   inset: 0;
 }
@@ -35,67 +34,60 @@
   position: absolute;
   inset: 0;
   content: "";
-  background: linear-gradient(0deg, #140d09b3, #140d0942 17%, transparent 36%);
+  background: linear-gradient(0deg, #140d09c9, #140d093d 19%, transparent 36%);
 }
 
-.store-intro-shot > * {
+.store-intro-shot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.store-intro-lens > * {
-  object-position: 51% center;
+.store-intro-interior {
+  transform-origin: 32% 43%;
 }
 
-@media (orientation: portrait) {
-  .store-intro-lens > * { object-position: 15% center; }
-}
-
-.store-intro-exterior, .store-intro-facade-view {
+.store-intro-door, .store-intro-facade {
   display: none;
-}
-
-.has-scroll-scene :is(.store-intro-exterior, .store-intro-facade-view) {
-  display: block;
-}
-
-.store-intro-facade-view {
   opacity: 0;
-}
-
-.has-scroll-scene :is(.store-intro-interior, .store-intro-facade-view) {
-  transition: opacity .14s ease-in-out;
-}
-
-.store-intro-shot {
-  transform-origin: top left;
+  transition: opacity .32s ease-in-out;
 }
 
 .has-scroll-scene .store-intro-shot {
-  inset: 0 auto auto 0;
-  height: auto;
+  display: block;
   will-change: transform;
 }
 
-.has-scroll-scene .store-intro-lens {
-  aspect-ratio: 704 / 402;
+.store-intro-door {
+  transform-origin: 53% 45%;
 }
 
-.has-scroll-scene .store-intro-exterior {
-  aspect-ratio: 608 / 1080;
+.store-intro-facade {
+  transform-origin: 60% 100%;
+  background: #18100b;
 }
 
-.has-scroll-scene .store-intro-facade {
-  aspect-ratio: 568 / 346;
+.store-intro-facade img {
+  object-position: 67% 50%;
 }
 
-.store-intro-view video {
-  visibility: hidden;
+[data-shot="door"] .store-intro-door,
+[data-shot="outside"] :is(.store-intro-door, .store-intro-facade) {
+  opacity: 1;
 }
 
-.store-intro-view video.has-frame {
-  visibility: visible;
+@media (orientation: portrait) {
+  .store-intro-interior { transform-origin: 42% 52%; }
+  .store-intro-facade { transform-origin: 48% 88%; }
+  .store-intro-facade img {
+    object-position: 50% 55%;
+    transition: transform .65s var(--ease);
+    mask-image: linear-gradient(black 79%, transparent 100%);
+  }
+
+  .store-intro[data-intro-phase="revealed"] .store-intro-facade img {
+    transform: translateY(clamp(-27svh, 25svh - 340px, -10svh));
+  }
 }
 
 .store-intro-hero {
@@ -112,7 +104,7 @@
 
 .store-intro-shade {
   background:
-    linear-gradient(90deg, #18100bf0 0%, #18100bc2 30%, #18100b65 57%, transparent 83%),
+    linear-gradient(90deg, #18100bf0 0%, #18100bd9 30%, #18100b65 57%, transparent 83%),
     linear-gradient(0deg, #16100bd4 0%, #16100b52 42%, transparent 72%);
 }
 
@@ -207,6 +199,9 @@
 }
 
 .store-intro-cue {
+  --cue-opacity: 1;
+  --cue-shift: 0px;
+  --cue-visibility: visible;
   display: none;
   align-items: center;
   gap: 12px;
@@ -256,11 +251,7 @@
 
 @media (max-width: 620px) {
   .store-intro {
-    --opening-distance: clamp(920px, 175svh, 1650px);
-  }
-
-  .store-intro-shade {
-    background: linear-gradient(0deg, #18100bf7 2%, #18100bd9 22%, #18100ba6 49%, #18100b47 66%, transparent 84%);
+    --opening-distance: clamp(760px, 138svh, 1350px);
   }
 
   .store-intro-content {
@@ -277,7 +268,10 @@
   }
 }
 
-@media (max-width: 620px) {
+@media (orientation: portrait) {
+  .store-intro-shade {
+    background: linear-gradient(0deg, #18100bf7 2%, #18100bdb 24%, #18100ba6 43%, #18100b25 61%, transparent 75%);
+  }
 }
 
 @media (max-width: 360px) {
