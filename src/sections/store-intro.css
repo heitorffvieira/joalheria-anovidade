@@ -1,7 +1,7 @@
 
 .store-intro {
   --opening-height: 100svh;
-  --opening-distance: clamp(720px, 151svh, 1350px);
+  --opening-distance: clamp(1120px, 208svh, 2150px);
   position: relative;
   height: var(--opening-height);
   background: #211712;
@@ -21,7 +21,7 @@
   background: #211712;
 }
 
-.store-intro-view, .store-intro-interior, .store-intro-facade-view, .store-intro-ambient,
+.store-intro-view, .store-intro-interior, .store-intro-facade-view,
 .store-intro-shot, .store-intro-shot > *, .store-intro-hero, .store-intro-shade {
   position: absolute;
   inset: 0;
@@ -35,14 +35,10 @@
   position: absolute;
   inset: 0;
   content: "";
-  background: linear-gradient(0deg, #14100b48, transparent 15%, transparent 90%, #14100b28);
-}
-
-.store-intro[data-intro-phase="film"] .store-intro-view::after {
   background: linear-gradient(0deg, #140d09b3, #140d0942 17%, transparent 36%);
 }
 
-.store-intro-shot > *, .store-intro-ambient {
+.store-intro-shot > * {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -52,20 +48,24 @@
   object-position: 51% center;
 }
 
-.store-intro-ambient, .store-intro-exterior, .store-intro-facade-view {
+@media (orientation: portrait) {
+  .store-intro-lens > * { object-position: 15% center; }
+}
+
+.store-intro-exterior, .store-intro-facade-view {
   display: none;
 }
 
-.has-scroll-scene :is(.store-intro-ambient, .store-intro-exterior, .store-intro-facade-view) {
+.has-scroll-scene :is(.store-intro-exterior, .store-intro-facade-view) {
   display: block;
 }
 
-.store-intro-ambient {
-  filter: blur(32px) brightness(.53) saturate(.82);
+.store-intro-facade-view {
+  opacity: 0;
 }
 
-.store-intro-facade-view {
-  clip-path: inset(0 0 0 100%);
+.has-scroll-scene :is(.store-intro-interior, .store-intro-facade-view) {
+  transition: opacity .14s ease-in-out;
 }
 
 .store-intro-shot {
@@ -84,7 +84,6 @@
 
 .has-scroll-scene .store-intro-exterior {
   aspect-ratio: 608 / 1080;
-  mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
 }
 
 .has-scroll-scene .store-intro-facade {
@@ -103,10 +102,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-}
-
-.store-intro-hero {
-  transition: opacity .52s var(--ease);
+  transition: opacity .42s var(--ease);
 }
 
 .store-intro[data-intro-phase="film"] .store-intro-hero {
@@ -122,11 +118,14 @@
 
 .store-intro-content {
   position: relative;
+  transition: transform .52s var(--ease);
   padding-bottom: clamp(68px, 13svh, 135px);
   color: var(--white);
 }
 
-
+.store-intro[data-intro-phase="film"] .store-intro-content {
+  transform: translateY(22px);
+}
 
 .store-intro-content .eyebrow {
   color: #f0c891;
@@ -257,7 +256,7 @@
 
 @media (max-width: 620px) {
   .store-intro {
-    --opening-distance: clamp(610px, 130svh, 1050px);
+    --opening-distance: clamp(920px, 175svh, 1650px);
   }
 
   .store-intro-shade {

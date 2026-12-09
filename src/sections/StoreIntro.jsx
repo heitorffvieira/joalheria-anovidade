@@ -21,9 +21,7 @@ function SceneShot({ name, className }) {
   const first = name === 'interior';
   return (
     <div className={`store-intro-shot ${className}`}>
-      <img src={`${media}${name}.jpg`}
-        srcSet={first ? `${media}interior-mobile.jpg 1056w, ${media}interior.jpg 2112w` : undefined}
-        sizes={first ? '100vw' : undefined} alt="" decoding="async"
+      <img src={`${media}${name}.jpg`} alt="" decoding="async"
         loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       <video muted playsInline preload="none" tabIndex={-1} disablePictureInPicture />
     </div>
@@ -120,7 +118,6 @@ export default function StoreIntro({ animate }) {
     <section ref={intro} className="store-intro" data-intro-phase={initialPhase} aria-labelledby="hero-title">
       <div ref={stage} className="store-intro-stage">
         <div className="store-intro-view" aria-hidden="true">
-          <img className="store-intro-ambient" src={`${media}fachada.jpg`} alt="" decoding="async" loading="lazy" />
           <SceneShot name="entrada" className="store-intro-exterior" />
           <div className="store-intro-interior">
             <SceneShot name="interior" className="store-intro-lens" />

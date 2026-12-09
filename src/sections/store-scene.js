@@ -62,103 +62,88 @@ export function createStoreScene(intro, stage, media, onMediaError) {
   const door = stage.querySelector('.store-intro-exterior');
   const facadeView = stage.querySelector('.store-intro-facade-view');
   const facade = stage.querySelector('.store-intro-facade');
-  const ambient = stage.querySelector('.store-intro-ambient');
   const cue = stage.querySelector('.store-intro-cue');
-  const view = { retreat: 0, threshold: 0, street: 0, wide: 0, settled: 0 };
+  const view = { retreat: 0, threshold: 0, street: 0, wide: 0 };
   let layout;
   let stopped = false;
   let animation;
-  let lastCueProgress = 0;
 
   function measure() {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
-    const landscape = unit((width / height - .88) / .62);
-    const cover = (ratio) => {
-      const w = Math.max(width, height * ratio);
-      return { w, h: w / ratio };
-    };
+    const cover = ratio => Math.max(width, height * ratio);
+    const roomWidth = cover(ASPECT.inside);
+    const facadeWidth = cover(ASPECT.facade);
+
+    // The lettering spans 42% of the last entrance frame and 18.5% of the first wide frame.
+    const signRatio = .42 / .185;
+    const doorWidth = Math.max(cover(ASPECT.door), facadeWidth * 1.12 / signRatio);
+    const matchWidth = doorWidth * signRatio;
+    const matchX = Math.min(width / 2, doorWidth * .305);
+    const matchY = Math.max(height * .58, height - matchWidth / ASPECT.facade * (1 - .775));
     layout = {
-      width, height, landscape,
-      inside: cover(ASPECT.inside), door: cover(ASPECT.door), facade: cover(ASPECT.facade),
+      width, height, roomWidth, doorWidth, facadeWidth, matchWidth, matchX, matchY,
+      landscape: unit((width / height - .7) / .8),
       corners: [[0, 0], [width, 0], [width, height], [0, height]],
     };
-    lens.style.width = `${layout.inside.w}px`;
-    door.style.width = `${layout.door.w}px`;
-    facade.style.width = `${layout.facade.w}px`;
+    lens.style.width = `${roomWidth}px`;
+    door.style.width = `${doorWidth}px`;
+    facade.style.width = `${facadeWidth}px`;
   }
 
-  function camera(base, zoom, focusX, focusY, bounded = true) {
-    const w = base.w * zoom;
-    const h = base.h * zoom;
-    const x = layout.width / 2 - w * focusX;
-    const y = layout.height / 2 - h * focusY;
-    return {
-      w, h,
-      x: bounded && w >= layout.width ? gsap.utils.clamp(layout.width - w, 0, x) : x,
-      y: h >= layout.height ? gsap.utils.clamp(layout.height - h, 0, y) : y,
-    };
-  }
-
-  function setView(layer, position, scale) {
-    layer.style.transform = `translate3d(${position.x}px,${position.y}px,0) scale(${scale})`;
+  function frame(layer, ratio, baseWidth, width, x, y) {
+    const height = width / ratio;
+    const left = gsap.utils.clamp(layout.width - width, 0, x);
+    const top = gsap.utils.clamp(layout.height - height, 0, y);
+    layer.style.transform = `translate3d(${left}px, ${top}px, 0) scale(${width / baseWidth})`;
+    return { left, top, width, height };
   }
 
   function draw() {
     const { retreat, threshold, street, wide } = view;
-    const { landscape } = layout;
-    const roomZoom = lerp(lerp(1.08, 1.07, landscape), 1.014, retreat);
-    const portraitFocus = lerp(.485, .435, retreat) * (568 / 704);
-    const landscapeFocus = lerp(.50, .46, retreat);
-    const room = camera(layout.inside, roomZoom, lerp(portraitFocus, landscapeFocus, landscape), lerp(.51, .53, retreat));
-    const doorZoom = lerp(lerp(lerp(3.24, 1.83, landscape), lerp(1.18, .94, landscape), threshold),
-      lerp(1.014, .64, landscape), street);
-    const doorway = camera(layout.door, doorZoom,
-      lerp(.70, lerp(.43, .51, landscape), street),
-      lerp(lerp(.755, lerp(.713, .655, landscape), threshold), lerp(.5, .6, landscape), street),
-      landscape === 0,
-    );
+    const { width, height, landscape, roomWidth, doorWidth, facadeWidth, matchWidth, matchX, matchY } = layout;
 
-    setView(lens, room, roomZoom);
-    setView(door, doorway, doorZoom);
+    // Pull back to the sign, then keep it in the same place across the cut.
+    const startWidth = Math.max(width * 1.42, height * ASPECT.door * 2);
+    const passageWidth = lerp(startWidth, doorWidth * 1.06, threshold);
+    const doorSize = lerp(passageWidth, doorWidth, street);
+    const doorFrame = frame(door, ASPECT.door, doorWidth, doorSize,
+      lerp(width / 2 - doorSize * .70, matchX - doorSize * .305, street),
+      lerp(height / 2 - doorSize / ASPECT.door * .755, matchY - doorSize / ASPECT.door * .54, street));
 
-    const opening = unit((threshold - .06) / .78);
-    const jamb = unit((threshold - .87) / .13);
-    inside.hidden = threshold >= 1;
+    inside.style.opacity = threshold > .72 ? 0 : 1;
     if (threshold < 1) {
-      // During the passage, the interior shot disappears behind the door jamb.
+      const roomSize = roomWidth * lerp(1.025, 1, retreat);
+      const focus = lerp(lerp(.235, .35, retreat), .5, landscape);
+      frame(lens, ASPECT.inside, roomWidth, roomSize, width / 2 - roomSize * focus,
+        (height - roomSize / ASPECT.inside) / 2);
+      const opening = unit((threshold - .05) / .95);
       inside.style.clipPath = opening === 0 ? '' : `polygon(${ENTRANCE.map(([u, v], i) => {
         const [x, y] = layout.corners[i];
-        const [edgeX, edgeY] = ENTRANCE[i === 0 ? 1 : i === 3 ? 2 : i];
-        const stopX = doorway.x + lerp(u, edgeX, jamb) * doorway.w;
-        const stopY = doorway.y + lerp(v, edgeY, jamb) * doorway.h;
-        return `${lerp(x, stopX, opening)}px ${lerp(y, stopY, opening)}px`;
+        const edgeX = doorFrame.left + u * doorFrame.width;
+        const edgeY = doorFrame.top + v * doorFrame.height;
+        return `${lerp(x, edgeX, opening)}px ${lerp(y, edgeY, opening)}px`;
       }).join(',')})`;
       innerVideo.draw(retreat);
     }
-    if (threshold > .08) doorVideo.draw(street);
+    if (threshold > 0) doorVideo.draw(street);
 
-    const reveal = unit(wide / .18);
-    const wideZoom = lerp(lerp(1.17, 1.13, landscape), 1.015, wide);
-    const wideX = lerp(lerp(.46, .60, landscape), lerp(.45, .55, landscape), wide);
-    const wideCamera = camera(layout.facade, wideZoom, wideX, lerp(.57, .52, wide));
-    setView(facade, wideCamera, wideZoom);
-    const edge = (1 - reveal) * 105;
-    facadeView.style.clipPath = reveal >= 1 ? 'none'
-      : `polygon(${Math.min(100, edge + 4)}% 0, 100% 0, 100% 100%, ${Math.min(100, edge - 1)}% 100%)`;
-    if (street > .16) facadeVideo.load();
-    if (wide > 0) facadeVideo.draw(wide);
-
-    ambient.style.transform = `translate3d(${-14 * street}px,${-20 * wide}px,0) scale(${1.13 - .038 * wide})`;
-    const playhead = animation?.progress() ?? 0;
-    const cueProgress = unit((playhead - .025) / .15);
-    if (cueProgress !== lastCueProgress) {
-      cue.style.setProperty('--cue-opacity', 1 - cueProgress);
-      cue.style.setProperty('--cue-shift', `${10 * cueProgress}px`);
-      cue.style.setProperty('--cue-visibility', cueProgress >= 1 ? 'hidden' : 'visible');
-      lastCueProgress = cueProgress;
+    // A timed dissolve always finishes, even when scrolling stops at the cut.
+    facadeView.style.opacity = street >= 1 ? 1 : 0;
+    if (street > .1) {
+      const wideSize = lerp(matchWidth, facadeWidth, wide);
+      const finalX = width * .64 - facadeWidth * lerp(.77, .64, landscape);
+      frame(facade, ASPECT.facade, facadeWidth, wideSize,
+        lerp(matchX - matchWidth * .462, finalX, wide),
+        lerp(matchY - matchWidth / ASPECT.facade * .775, height - facadeWidth / ASPECT.facade, wide));
+      facadeVideo.draw(wide);
     }
-    const phase = view.settled > 0 ? 'revealed' : 'film';
+
+    const cueProgress = unit((retreat - .06) / .38);
+    cue.style.setProperty('--cue-opacity', 1 - cueProgress);
+    cue.style.setProperty('--cue-shift', `${10 * cueProgress}px`);
+    cue.style.setProperty('--cue-visibility', cueProgress >= 1 ? 'hidden' : 'visible');
+    const phase = wide >= .83 ? 'revealed' : 'film';
     if (intro.dataset.introPhase !== phase) intro.dataset.introPhase = phase;
   }
 
@@ -170,8 +155,7 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     doorVideo.dispose();
     facadeVideo.dispose();
     intro.classList.remove('has-scroll-scene');
-    inside.hidden = false;
-    for (const layer of [inside, lens, door, facadeView, facade, ambient, cue]) {
+    for (const layer of [inside, lens, door, facadeView, facade, cue]) {
       layer.removeAttribute('style');
     }
     ScrollTrigger.refresh();
@@ -182,10 +166,9 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     onMediaError();
   }
 
-  const suffix = window.matchMedia('(max-width: 700px)').matches ? '-mobile' : '';
-  const doorVideo = scrubVideo(door.querySelector('video'), `${media}entrada${suffix}.mp4`, mediaError);
-  const facadeVideo = scrubVideo(facade.querySelector('video'), `${media}fachada${suffix}.mp4`, mediaError);
-  const innerVideo = scrubVideo(lens.querySelector('video'), `${media}interior${suffix}.mp4`, mediaError, doorVideo.load);
+  const doorVideo = scrubVideo(door.querySelector('video'), `${media}entrada.mp4`, mediaError);
+  const facadeVideo = scrubVideo(facade.querySelector('video'), `${media}fachada.mp4`, mediaError);
+  const innerVideo = scrubVideo(lens.querySelector('video'), `${media}interior.mp4`, mediaError, doorVideo.load);
   innerVideo.load();
 
   intro.classList.add('has-scroll-scene');
@@ -196,19 +179,20 @@ export function createStoreScene(intro, stage, media, onMediaError) {
     scrollTrigger: {
       trigger: intro,
       start: 'top top',
-      end: 'bottom bottom',
-      scrub: .22,
+      end: () => `+=${intro.offsetHeight - stage.offsetHeight}`,
+      scrub: .16,
       onRefresh: () => {
         measure();
         draw();
       },
     },
   });
-  animation.to(view, { retreat: 1, duration: .40 }, 0);
-  animation.to(view, { threshold: 1, duration: .40, ease: 'sine.inOut' }, .13);
-  animation.to(view, { street: 1, duration: .34, ease: 'sine.out' }, .53);
-  animation.to(view, { wide: 1, duration: .25, ease: 'sine.out' }, .75);
-  animation.to(view, { settled: 1, duration: .08 }, 1);
+  animation.to(view, { retreat: 1, duration: .39 }, 0);
+  animation.to(view, { threshold: 1, duration: .22, ease: 'sine.inOut' }, .19);
+  animation.to(view, { street: 1, duration: .32, ease: 'sine.inOut' }, .39);
+  animation.to(view, { wide: 1, duration: .29, ease: 'sine.out' }, .71);
+  // Keep the final composition pinned briefly before the next section enters.
+  animation.to({}, { duration: .08 }, 1);
   draw();
   ScrollTrigger.refresh();
 
