@@ -13,7 +13,7 @@ export default function Footer() {
         </div>
         <nav className="footer-links" aria-label="Rodapé">
           <a href="#colecoes">Coleções</a>
-          <a href="#catalogo">Catálogo</a>
+          {COMPANY.catalogUrl && <a href={COMPANY.catalogUrl} target="_blank" rel="noopener noreferrer">Catálogo</a>}
           <a href="#marca">Nossa história</a>
           <a href="#presentes">Presentes</a>
           <a href="#duvidas">Dúvidas frequentes</a>

@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react';
 import Brand from './Brand.jsx';
 import ContactLink from './ContactLink.jsx';
 import FloatingContact from './FloatingContact.jsx';
+import { COMPANY, catalogReady } from '../config/company.js';
 
 const LINKS = [
   ['#colecoes', 'Coleções'],
@@ -110,6 +111,11 @@ export default function Header() {
             </button>
           </div>
           <nav className={`nav ${open ? 'is-open' : ''}`} id="menu" aria-label="Principal">
+            {catalogReady && (
+              <a href={COMPANY.catalogUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+                Catálogo
+              </a>
+            )}
             {LINKS.map(([href, label]) => (
               <a key={href} href={href} onClick={navigate} className={active === href ? 'is-active' : undefined}
                 aria-current={active === href ? 'location' : undefined}>{label}</a>

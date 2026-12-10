@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown, SkipForward } from 'lucide-react';
 import { Words } from '../components/Reveal.jsx';
+import CatalogButton from '../components/CatalogButton.jsx';
+import { catalogReady } from '../config/company.js';
 import './store-intro.css';
 
 const media = `${import.meta.env.BASE_URL}abertura/`;
@@ -144,9 +146,11 @@ export default function StoreIntro({ animate }) {
             </h1>
             <p className="store-intro-description hero-item" style={{ '--i': 3 }}>Encontre a peça que tem a ver com você, marque um compromisso ou surpreenda quem você ama.</p>
             <div className="store-intro-actions hero-item" style={{ '--i': 4 }}>
-              <a className="btn btn--gold" href="#colecoes" onClick={jumpToSection}>
-                Explorar coleções <ArrowDown size={17} aria-hidden="true" />
-              </a>
+              {catalogReady ? <CatalogButton /> : (
+                <a className="btn btn--gold" href="#colecoes" onClick={jumpToSection}>
+                  Explorar coleções <ArrowDown size={17} aria-hidden="true" />
+                </a>
+              )}
               <a className="text-link text-link--light" href="#contato" onClick={jumpToSection}>
                 Visite a loja <ArrowRight size={17} aria-hidden="true" />
               </a>

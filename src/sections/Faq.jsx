@@ -10,6 +10,7 @@ const FAQ = [
   },
   {
     q: 'Como consultar a disponibilidade de uma peça?',
+    catalog: true,
     a: catalogReady
       ? 'Acesse o catálogo digital completo ou fale com nossa equipe para confirmar uma peça específica.'
       : 'Fale com nossa equipe pelos canais de contato. O catálogo digital completo estará disponível em breve.',
@@ -77,7 +78,12 @@ export default function Faq() {
                   </button>
                 </h3>
                 <div className="faq-panel" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} aria-hidden={!isOpen}>
-                  <div><p>{f.a}</p></div>
+                  <div>
+                    <p>{f.a}</p>
+                    {f.catalog && catalogReady && (
+                      <p><a className="text-link" href={COMPANY.catalogUrl} target="_blank" rel="noopener noreferrer">Ver catálogo</a></p>
+                    )}
+                  </div>
                 </div>
               </Reveal>
             );

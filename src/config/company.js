@@ -1,8 +1,7 @@
 /**
  * Informações comerciais centralizadas.
  * Preencha `whatsapp` (somente dígitos, com DDI+DDD, ex.: "5579999999999")
- * depois de confirmar que o número recebe mensagens, e `catalogUrl`
- * quando o catálogo independente estiver publicado.
+ * depois de confirmar que o número recebe mensagens.
  */
 export const COMPANY = {
   name: 'A Novidade - Joalheria',
@@ -13,7 +12,7 @@ export const COMPANY = {
   phoneDisplay: '(79) 3431-2421',
   whatsapp: '', // PENDENTE: confirmar WhatsApp oficial
   whatsappLink: '',
-  catalogUrl: '', // PENDENTE: URL do catálogo independente
+  catalogUrl: 'https://joalheria-a-novidade.vercel.app/',
   since: 1986,
   address: {
     street: 'Rua Augusto Maynard, 96',

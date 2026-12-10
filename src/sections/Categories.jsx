@@ -6,6 +6,8 @@ import CatalogButton from '../components/CatalogButton.jsx';
 import ContactLink from '../components/ContactLink.jsx';
 import { CATEGORIES, catalogReady, MESSAGES } from '../config/company.js';
 
+const CATALOG_CATEGORIES = new Set(['aneis', 'aliancas', 'brincos', 'colares', 'pulseiras', 'relogios']);
+
 const FILTERS = [
   { id: 'todas', label: 'Todas' },
   { id: 'joias', label: 'Joias', matches: (item) => !['relogios', 'semijoias'].includes(item.id) },
@@ -101,8 +103,12 @@ export default function Categories() {
                 <p className="eyebrow">Coleções</p>
                 <h2 id="category-dialog-title">{selected.name}</h2>
                 <p>{selected.text} Fale com nossa equipe para consultar modelos, valores e disponibilidade.</p>
-                <ContactLink message={MESSAGES.category(selected.name)} variant="dark">Consultar disponibilidade</ContactLink>
-                {catalogReady && <CatalogButton variant="outline" />}
+                {catalogReady && (
+                  <CatalogButton variant="dark" category={CATALOG_CATEGORIES.has(selected.id) ? selected.id : undefined}>
+                    Ver no catálogo
+                  </CatalogButton>
+                )}
+                <ContactLink message={MESSAGES.category(selected.name)} variant={catalogReady ? 'outline' : 'dark'}>Consultar disponibilidade</ContactLink>
               </div>
             </>
           )}

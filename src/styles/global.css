@@ -337,8 +337,6 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.7rem); text-wrap: balance; }
   .collection-heading { grid-template-columns: 1fr; }
   .collection-heading > p { max-width: 60ch; }
   .collection-grid { gap: 28px 14px; }
-}
-@media (max-width: 850px) {
   :root { --header: 62px; --header-initial: 67px; }
   .header-inner { grid-template-columns: 1fr auto; gap: 0; }
   .header-contact { display: none; }
@@ -352,6 +350,8 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.7rem); text-wrap: balance; }
   .nav > a:not(.btn) { border-bottom: 1px solid #ead5b545; }
   .nav > a:not(.btn)::after { display: none; }
   .nav .nav-contact { display: inline-flex; margin-top: 10px; }
+}
+@media (max-width: 850px) {
   .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .faq-intro { position: static; }
